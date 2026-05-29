@@ -13,4 +13,5 @@ class AppColors {
   static const color8B5E1A = Color(0xFF8B5E1A);
   static const colorD8FF47 = Color(0xFFD8FF47);
   static const color84C400 = Color(0xFF84C400);
+  static const colorFFB000 = Color(0xFFFFB000);
 }

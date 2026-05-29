@@ -1,3 +1,4 @@
+import 'package:flicktv_assignment/core/constants/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../widgets/feature_card.dart';
@@ -30,20 +31,22 @@ class BlinkItMoneyController extends GetxController
   /// BottomFade Animation
   late Animation<double> bottomFade;
 
+  RxBool isFadeOut = false.obs;
+
   RxList<FeatureCard> featureLists = <FeatureCard>[
     FeatureCard(
-      title: 'Single tap payments',
-      subtitle: 'Enjoy seamless payments without waiting.',
+      title: AppStrings.singleTapPayments,
+      subtitle: AppStrings.enjoySeamlessPaymentsWithoutWaiting,
     ),
 
     FeatureCard(
-      title: 'Zero failures',
-      subtitle: 'Reliable and secure payment flow.',
+      title: AppStrings.zeroFailures,
+      subtitle: AppStrings.reliableAndSecurePaymentFlow,
     ),
 
     FeatureCard(
-      title: 'Real-time refunds',
-      subtitle: 'Instant refunds directly to wallet.',
+      title: AppStrings.realTimeRefunds,
+      subtitle: AppStrings.instantRefundsDirectlyToWallet,
     ),
   ].obs;
 
@@ -54,7 +57,7 @@ class BlinkItMoneyController extends GetxController
     /// Wallet Entry
     splashController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 1500),
     );
 
     /// Text Controller
@@ -66,7 +69,7 @@ class BlinkItMoneyController extends GetxController
     /// Hero Move Up
     heroController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 400),
     );
 
     heroSecondController = AnimationController(
@@ -77,7 +80,7 @@ class BlinkItMoneyController extends GetxController
     /// Cards Animation
     listController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2000),
+      duration: const Duration(milliseconds: 1500),
     );
 
     /// Lottie
@@ -94,12 +97,15 @@ class BlinkItMoneyController extends GetxController
     /// Wallet Entry Animation
     walletEntryAnimation =
         Tween<Offset>(begin: const Offset(0, -1.2), end: Offset.zero).animate(
-          CurvedAnimation(parent: splashController, curve: Curves.easeOutBack),
+          CurvedAnimation(
+            parent: splashController,
+            curve: Curves.easeInOutBack,
+          ),
         );
 
     /// Hero Move Up
     heroMoveUpAnimation =
-        Tween<Offset>(begin: Offset.zero, end: const Offset(0, -0.06)).animate(
+        Tween<Offset>(begin: Offset.zero, end: const Offset(0, -0.09)).animate(
           CurvedAnimation(parent: heroController, curve: Curves.easeInOutCubic),
         );
 
@@ -145,7 +151,7 @@ class BlinkItMoneyController extends GetxController
     bottomFade = Tween<double>(
       begin: 0,
       end: 1,
-    ).animate(CurvedAnimation(parent: fadeController, curve: Curves.easeIn));
+    ).animate(CurvedAnimation(parent: fadeController, curve: Curves.linear));
 
     /// Animation Sequence
     startAnimations();
@@ -179,8 +185,6 @@ class BlinkItMoneyController extends GetxController
 
     heroSecondController.addStatusListener((status) async {
       if (status == AnimationStatus.completed) {
-        await Future.delayed(Duration(milliseconds: 100));
-
         /// Cards Animation
         listController.forward();
       }
@@ -188,6 +192,7 @@ class BlinkItMoneyController extends GetxController
 
     listController.addStatusListener((status) async {
       if (status == AnimationStatus.completed) {
+        isFadeOut.value = true;
         fadeController.forward();
       }
     });
@@ -197,10 +202,8 @@ class BlinkItMoneyController extends GetxController
     /// Wallet Drop
     await splashController.forward();
 
-    await Future.delayed(const Duration(milliseconds: 250));
-
     /// WAIT HERE FOR 1 SECOND
-    await Future.delayed(const Duration(seconds: 1));
+    await Future.delayed(const Duration(milliseconds: 1000));
 
     /// Move complete hero section to top
     await heroController.forward();
@@ -211,9 +214,10 @@ class BlinkItMoneyController extends GetxController
     splashController.dispose();
     textController.dispose();
     heroController.dispose();
+    heroSecondController.dispose();
     listController.dispose();
     lottieController.dispose();
-
+    fadeController.dispose();
     super.onClose();
   }
 }
